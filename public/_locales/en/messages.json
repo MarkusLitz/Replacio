@@ -1,6 +1,6 @@
 {
   "extName": { "message": "Replacio – Text Replacement & Snippets" },
-  "extDescription": { "message": "Fast, 100% local text replacement inspired by macOS Text Replacement & AutoHotkey – featuring smart case, placeholders, and Backspace undo." },
+  "extDescription": { "message": "Fast, 100% local text replacement like macOS Text Replacement & AutoHotkey – with smart case, placeholders, and Backspace undo." },
   "cmdTogglePause": { "message": "Toggle Replacio global pause" },
   "ctxAddSelection": { "message": "Save selected text as Replacio rule…" },
 
