@@ -2,6 +2,16 @@
   "name": "replacio",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
+  "author": "Markus Litz",
+  "homepage": "https://github.com/MarkusLitz/Replacio#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarkusLitz/Replacio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MarkusLitz/Replacio/issues"
+  },
   "description": "Fast, privacy-first text replacement & snippet expansion for Chrome (Manifest V3)",
   "type": "module",
   "scripts": {
@@ -17,7 +27,7 @@
     "@types/node": "^22.10.2",
     "jsdom": "^25.0.1",
     "typescript": "^5.7.2",
-    "vite": "^6.0.5",
-    "vitest": "^2.1.8"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   }
 }

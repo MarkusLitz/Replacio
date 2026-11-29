@@ -19,7 +19,7 @@ const sampleRules: Rule[] = [
   {
     id: 'r2',
     trigger: 'sig',
-    replacement: 'Viele Grüße,\nMarkus & Team',
+    replacement: 'Viele Grüße,\nAlex & Team',
     group: 'Mail',
     enabled: true,
     updatedAt: 100,
@@ -32,7 +32,7 @@ describe('importers & exporters', () => {
     expect(detectFormat('backup.json', content)).toBe('json');
     const parsed = parseRulesByFormat(content, 'json');
     expect(parsed).toHaveLength(2);
-    expect(parsed[1].replacement).toBe('Viele Grüße,\nMarkus & Team');
+    expect(parsed[1].replacement).toBe('Viele Grüße,\nAlex & Team');
 
     const flat = parseRulesByFormat('{"teh": "the", "adn": "and"}', 'json');
     expect(flat).toEqual([
@@ -56,7 +56,7 @@ describe('importers & exporters', () => {
     const { content } = serializeRules(rulesWithQuotes, 'csv');
     const parsed = parseRulesByFormat(content, 'csv');
     expect(parsed).toHaveLength(3);
-    expect(parsed[1].replacement).toBe('Viele Grüße,\nMarkus & Team');
+    expect(parsed[1].replacement).toBe('Viele Grüße,\nAlex & Team');
     expect(parsed[2].replacement).toBe('Er sagte: "Hallo, Welt!"');
     expect(parsed[2].enabled).toBe(false);
 
@@ -71,7 +71,7 @@ describe('importers & exporters', () => {
     expect(detectFormat('Text Substitutions.plist', content)).toBe('plist');
     const parsed = parseRulesByFormat(content, 'plist');
     expect(parsed).toHaveLength(2);
-    expect(parsed[1].replacement).toBe('Viele Grüße,\nMarkus & Team');
+    expect(parsed[1].replacement).toBe('Viele Grüße,\nAlex & Team');
 
     const legacyPlist = `<?xml version="1.0" encoding="UTF-8"?>
       <plist version="1.0"><array><dict>
@@ -90,7 +90,7 @@ describe('importers & exporters', () => {
     const parsed = parseRulesByFormat(content, 'ahk');
     expect(parsed).toHaveLength(2);
     expect(parsed[0]).toMatchObject({ trigger: 'mfg', replacement: 'Mit freundlichen Grüßen' });
-    expect(parsed[1]).toMatchObject({ trigger: 'sig', replacement: 'Viele Grüße,\nMarkus & Team' });
+    expect(parsed[1]).toMatchObject({ trigger: 'sig', replacement: 'Viele Grüße,\nAlex & Team' });
 
     const customAhk = `
       ; Comment line

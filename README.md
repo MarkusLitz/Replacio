@@ -51,9 +51,16 @@
 
 ---
 
-## Development & Installation in Chrome
+## Installation
 
-### 1. Install dependencies & build
+### Option A: Download Ready-to-Use Build (No Node.js Required)
+
+1. Download `replacio-dist.zip` from the [latest GitHub Release](https://github.com/MarkusLitz/Replacio/releases/latest) and extract it.
+2. Open `chrome://extensions` in Google Chrome / Chromium / Brave.
+3. Enable **Developer mode** in the top-right corner.
+4. Click **Load unpacked** and select the extracted folder.
+
+### Option B: Build from Source
 
 ```bash
 npm install
@@ -61,13 +68,7 @@ npm test
 npm run build
 ```
 
-The production build is written to `dist/`.
-
-### 2. Load as an unpacked extension in Chrome
-
-1. Open `chrome://extensions` in Google Chrome / Chromium / Brave.
-2. Enable **Developer mode** in the top-right corner.
-3. Click **Load unpacked** and select the `dist/` folder.
+The production build is written to `dist/`, which you can then load via **Load unpacked** in `chrome://extensions`.
 
 ---
 
@@ -75,3 +76,15 @@ The production build is written to `dist/`.
 
 - **Browser System Pages:** For security reasons, Chrome does not allow content scripts to run on internal pages such as `chrome://`, `edge://`, or the Chrome Web Store.
 - **Canvas-Based Editors (e.g., Google Docs):** Applications that render text onto a custom `<canvas>` instead of standard DOM text fields (`<input>`, `<textarea>`, `contenteditable`) do not expose regular text selections to browser extensions. In those environments, only an OS-level text expander can intercept input.
+
+---
+
+## Privacy
+
+Replacio works 100% locally in your browser with zero telemetry, zero external network requests, and automatic protection for password, credit card, and 2FA/OTP inputs. See the full [Privacy Policy](PRIVACY_POLICY.md).
+
+---
+
+## License
+
+Licensed under the [MIT License](LICENSE).
