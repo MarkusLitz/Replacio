@@ -4,6 +4,16 @@
 
 ---
 
+## Screenshots
+
+### Options Page (Rule Management, Groups & Placeholders)
+![Replacio Options Page](docs/screenshot-options.png)
+
+### Toolbar Popup
+<img src="docs/screenshot-popup.png" alt="Replacio Toolbar Popup" width="360" />
+
+---
+
 ## Features
 
 - **100% Custom & Private:** No cloud, no telemetry, and no forced built-in typo dictionaries. All typing stays strictly local inside your browser.
