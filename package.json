@@ -7,7 +7,7 @@
   "scripts": {
     "icons": "node scripts/generate-icons.mjs",
     "typecheck": "tsc --noEmit",
-    "build": "node scripts/generate-icons.mjs && tsc --noEmit && vite build && node scripts/build-scripts.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/build-scripts.mjs",
     "package": "npm run build && rm -f replacio-dist.zip && (cd dist && zip -r ../replacio-dist.zip .)",
     "test": "vitest run",
     "test:watch": "vitest"

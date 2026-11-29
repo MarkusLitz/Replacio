@@ -1,139 +1,202 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { execFile } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deflateSync } from 'node:zlib';
+import { promisify } from 'node:util';
 
+const execFileAsync = promisify(execFile);
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const iconsDir = resolve(__dirname, '..', 'public', 'icons');
+const rootDir = resolve(__dirname, '..');
+const iconsDir = resolve(rootDir, 'public', 'icons');
+const docsDir = resolve(rootDir, 'docs');
+
 mkdirSync(iconsDir, { recursive: true });
+mkdirSync(docsDir, { recursive: true });
 
-// CRC32 implementation for valid PNG chunks
-const crcTable = new Uint32Array(256);
-for (let n = 0; n < 256; n++) {
-  let c = n;
-  for (let k = 0; k < 8; k++) {
-    c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+function findChromeBinary() {
+  const candidates = [
+    process.env.CHROME_BIN,
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+  ].filter(Boolean);
+
+  for (const bin of candidates) {
+    if (existsSync(bin)) return bin;
   }
-  crcTable[n] = c >>> 0;
+  throw new Error('No headless Chrome/Chromium binary found for icon rendering.');
 }
 
-function crc32(buf) {
-  let c = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
-  }
-  return (c ^ 0xffffffff) >>> 0;
+// Chrome Web Store 128x128 artwork (96x96 badge with 16px transparent margin + soft drop shadow)
+function createStoreSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bgGrad" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B5BDB"/>
+      <stop offset="55%" stop-color="#2274C8"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="glossGrad" x1="16" y1="16" x2="16" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+    <filter id="cardShadow" x="4" y="6" width="120" height="122" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0F172A" flood-opacity="0.28"/>
+    </filter>
+    <filter id="fgShadow" x="28" y="34" width="76" height="68" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.2" flood-color="#0F172A" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <g filter="url(#cardShadow)">
+    <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#bgGrad)"/>
+    <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#glossGrad)"/>
+    <rect x="16.75" y="16.75" width="94.5" height="94.5" rx="21.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  </g>
+  <g filter="url(#fgShadow)" fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 39 84 L 39 44 L 56 44 A 11.5 11.5 0 0 1 56 67 L 39 67" stroke-width="8.5"/>
+    <path d="M 54 67 L 67 84" stroke-width="8.5"/>
+    <path d="M 76 54 L 87 64 L 76 74" stroke-width="7.2" stroke="#CCFBF1"/>
+  </g>
+</svg>`;
 }
 
-function pngChunk(type, data) {
-  const typeBuf = Buffer.from(type, 'ascii');
-  const lenBuf = Buffer.alloc(4);
-  lenBuf.writeUInt32BE(data.length, 0);
-  const crcInput = Buffer.concat([typeBuf, data]);
-  const crcBuf = Buffer.alloc(4);
-  crcBuf.writeUInt32BE(crc32(crcInput), 0);
-  return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
+// Toolbar / UI icon artwork (fuller 116x116 framing inside 128-unit viewBox for sharp 16/32/48px legibility)
+function createToolbarSvg(size) {
+  const strokeMain = size <= 16 ? 12.2 : 10.2;
+  const strokeChevron = size <= 16 ? 10.2 : 8.6;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bgGrad" x1="6" y1="6" x2="122" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B5BDB"/>
+      <stop offset="55%" stop-color="#2274C8"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="glossGrad" x1="6" y1="6" x2="6" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="27" fill="url(#bgGrad)"/>
+  <rect x="6" y="6" width="116" height="116" rx="27" fill="url(#glossGrad)"/>
+  <rect x="7" y="7" width="114" height="114" rx="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 33 89 L 33 39 L 54 39 A 14 14 0 0 1 54 67 L 33 67" stroke-width="${strokeMain}"/>
+    <path d="M 52 67 L 68 89" stroke-width="${strokeMain}"/>
+    <path d="M 80 51 L 94 64 L 80 77" stroke-width="${strokeChevron}" stroke="#CCFBF1"/>
+  </g>
+</svg>`;
 }
 
-function encodePng(width, height, rgba) {
-  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8; // bit depth
-  ihdr[9] = 6; // color type RGBA
-  ihdr[10] = 0;
-  ihdr[11] = 0;
-  ihdr[12] = 0;
+const jobs = [
+  { name: 'store-128', size: 128, svg: createStoreSvg(), outputs: [resolve(iconsDir, 'icon-128.png'), resolve(docsDir, 'store-icon-128.png')] },
+  { name: 'icon-48', size: 48, svg: createToolbarSvg(48), outputs: [resolve(iconsDir, 'icon-48.png')] },
+  { name: 'icon-32', size: 32, svg: createToolbarSvg(32), outputs: [resolve(iconsDir, 'icon-32.png')] },
+  { name: 'icon-16', size: 16, svg: createToolbarSvg(16), outputs: [resolve(iconsDir, 'icon-16.png')] },
+];
 
-  const stride = width * 4 + 1;
-  const raw = Buffer.alloc(stride * height);
-  for (let y = 0; y < height; y++) {
-    raw[y * stride] = 0; // filter None
-    rgba.copy(raw, y * stride + 1, y * width * 4, (y + 1) * width * 4);
-  }
-
-  const compressed = deflateSync(raw, { level: 9 });
-  return Buffer.concat([
-    signature,
-    pngChunk('IHDR', ihdr),
-    pngChunk('IDAT', compressed),
-    pngChunk('IEND', Buffer.alloc(0)),
-  ]);
-}
-
-// Signed distance to rounded rectangle
-function sdRoundedBox(px, py, cx, cy, hw, hh, r) {
-  const qx = Math.abs(px - cx) - hw + r;
-  const qy = Math.abs(py - cy) - hh + r;
-  const outDist = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
-  const inDist = Math.min(Math.max(qx, qy), 0);
-  return outDist + inDist - r;
-}
-
-// Signed distance to line segment (for clean anti-aliased vector strokes)
-function sdSegment(px, py, ax, ay, bx, by) {
-  const pax = px - ax;
-  const pay = py - ay;
-  const bax = bx - ax;
-  const bay = by - ay;
-  const h = Math.min(1, Math.max(0, (pax * bax + pay * bay) / (bax * bax + bay * bay)));
-  return Math.hypot(pax - bax * h, pay - bay * h);
-}
-
-function renderIcon(size) {
-  const rgba = Buffer.alloc(size * size * 4);
-  const s = size;
-
-  for (let y = 0; y < s; y++) {
-    for (let x = 0; x < s; x++) {
-      const px = (x + 0.5) / s;
-      const py = (y + 0.5) / s;
-
-      // Rounded square background (Indigo -> Teal gradient)
-      const bgDist = sdRoundedBox(px, py, 0.5, 0.5, 0.44, 0.44, 0.21) * s;
-      const bgAlpha = Math.min(1, Math.max(0, 0.5 - bgDist));
-
-      if (bgAlpha <= 0) continue;
-
-      const t = (px * 0.6 + py * 0.4);
-      let r = Math.round(59 * (1 - t) + 13 * t);   // Indigo-blue to vibrant teal
-      let g = Math.round(91 * (1 - t) + 148 * t);
-      let b = Math.round(219 * (1 - t) + 136 * t);
-
-      // Stylized "R" + replacement spark/arrow in white
-      const stroke = Math.max(1.15 / s, 0.068);
-      const dStem = sdSegment(px, py, 0.31, 0.27, 0.31, 0.73) - stroke;
-      const dTop = sdSegment(px, py, 0.31, 0.27, 0.52, 0.27) - stroke;
-      const dMid = sdSegment(px, py, 0.31, 0.50, 0.52, 0.50) - stroke;
-      const dBowl = Math.abs(Math.hypot(px - 0.51, py - 0.385) - 0.115) - stroke;
-      const bowlMask = px >= 0.49 ? dBowl : 999;
-      const dLeg = sdSegment(px, py, 0.47, 0.50, 0.63, 0.73) - stroke;
-
-      // Small replacement chevron `>` on the right
-      const strokeSmall = Math.max(1.0 / s, 0.052);
-      const dChev1 = sdSegment(px, py, 0.68, 0.36, 0.77, 0.45) - strokeSmall;
-      const dChev2 = sdSegment(px, py, 0.77, 0.45, 0.68, 0.54) - strokeSmall;
-
-      const fgDist = Math.min(dStem, dTop, dMid, bowlMask, dLeg, dChev1, dChev2) * s;
-      const fgAlpha = Math.min(1, Math.max(0, 0.5 - fgDist));
-
-      r = Math.round(r * (1 - fgAlpha) + 255 * fgAlpha);
-      g = Math.round(g * (1 - fgAlpha) + 255 * fgAlpha);
-      b = Math.round(b * (1 - fgAlpha) + 255 * fgAlpha);
-
-      const idx = (y * s + x) * 4;
-      rgba[idx] = r;
-      rgba[idx + 1] = g;
-      rgba[idx + 2] = b;
-      rgba[idx + 3] = Math.round(bgAlpha * 255);
+const htmlPage = `<!doctype html>
+<html>
+<body>
+<script>
+  const jobs = ${JSON.stringify(jobs.map(({ name, size, svg }) => ({ name, size, svg })))};
+  async function run() {
+    for (const job of jobs) {
+      const blob = new Blob([job.svg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      await new Promise((resolveImg, rejectImg) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = job.size;
+          canvas.height = job.size;
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, job.size, job.size);
+          ctx.drawImage(img, 0, 0, job.size, job.size);
+          URL.revokeObjectURL(url);
+          await fetch('/save/' + job.name, { method: 'POST', body: canvas.toDataURL('image/png') });
+          resolveImg();
+        };
+        img.onerror = rejectImg;
+        img.src = url;
+      });
     }
+    await fetch('/done', { method: 'POST' });
+    document.title = 'DONE';
+  }
+  run();
+</script>
+</body>
+</html>`;
+
+let doneResolve;
+const donePromise = new Promise((res) => {
+  doneResolve = res;
+});
+
+const server = createServer((req, res) => {
+  if (req.method === 'POST' && req.url?.startsWith('/save/')) {
+    const jobName = req.url.slice('/save/'.length);
+    const job = jobs.find((j) => j.name === jobName);
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', () => {
+      if (job) {
+        const pngBuf = Buffer.from(body.replace(/^data:image\/png;base64,/, ''), 'base64');
+        for (const outPath of job.outputs) {
+          writeFileSync(outPath, pngBuf);
+        }
+      }
+      res.writeHead(200);
+      res.end('ok');
+    });
+    return;
   }
 
-  return encodePng(size, size, rgba);
+  if (req.method === 'POST' && req.url === '/done') {
+    res.writeHead(200);
+    res.end('ok');
+    doneResolve();
+    return;
+  }
+
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.end(htmlPage);
+});
+
+const chromeBin = findChromeBinary();
+await new Promise((res) => server.listen(0, '127.0.0.1', res));
+const { port } = server.address();
+const userDataDir = mkdtempSync(join(tmpdir(), 'replacio-icons-'));
+
+try {
+  await Promise.all([
+    execFileAsync(
+      chromeBin,
+      [
+        '--headless=new',
+        '--disable-gpu',
+        '--no-sandbox',
+        '--no-first-run',
+        '--no-default-browser-check',
+        '--disable-dev-shm-usage',
+        '--no-proxy-server',
+        `--user-data-dir=${userDataDir}`,
+        '--virtual-time-budget=3000',
+        '--dump-dom',
+        `http://127.0.0.1:${port}/`,
+      ],
+      { timeout: 25000 },
+    ),
+    donePromise,
+  ]);
+} finally {
+  server.close();
+  rmSync(userDataDir, { recursive: true, force: true });
 }
 
-for (const size of [16, 32, 48, 128]) {
-  writeFileSync(resolve(iconsDir, `icon-${size}.png`), renderIcon(size));
-}
-console.log('Generated Replacio icons (16, 32, 48, 128px).');
+console.log('Generated refined Replacio icons (16, 32, 48, 128px) and store-icon-128.png.');
