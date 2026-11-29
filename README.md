@@ -9,6 +9,12 @@
 ### Options Page (Rule Management, Groups & Placeholders)
 ![Replacio Options Page](docs/screenshot-options.png)
 
+### Sites & Behavior
+![Replacio Sites & Behavior](docs/screenshot-sites-behavior.jpg)
+
+### Import, Export & Storage
+![Replacio Import, Export & Storage](docs/screenshot-import-export.jpg)
+
 ### Toolbar Popup
 <img src="docs/screenshot-popup.png" alt="Replacio Toolbar Popup" width="360" />
 
