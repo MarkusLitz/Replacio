@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Replacio – Einstellungen</title>
+    <link rel="stylesheet" href="./options.css" />
+  </head>
+  <body>
+    <div class="options-layout">
+      <header class="options-header card">
+        <div class="header-left">
+          <img src="/icons/icon-48.png" alt="Replacio" width="38" height="38" />
+          <div>
+            <h1 data-i18n="optTitle">Replacio</h1>
+            <p class="subtitle" data-i18n="optSubtitle">Lokale Textersetzung & Textbausteine</p>
+          </div>
+        </div>
+        <div class="header-right">
+          <span id="header-rules-summary" class="rules-summary"></span>
+          <label class="global-toggle-box">
+            <span data-i18n="popupGlobalLabel">Textersetzung aktiv</span>
+            <span class="switch">
+              <input type="checkbox" id="opt-global-toggle" checked />
+              <span class="switch-slider"></span>
+            </span>
+          </label>
+        </div>
+      </header>
+
+      <nav class="tabs-nav" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="rules" data-i18n="navRules">
+          Regeln
+        </button>
+        <button type="button" class="tab-btn" data-tab="playground" data-i18n="navPlayground">
+          Playground
+        </button>
+        <button type="button" class="tab-btn" data-tab="sites" data-i18n="navSitesBehavior">
+          Seiten & Verhalten
+        </button>
+        <button type="button" class="tab-btn" data-tab="data" data-i18n="navImportExport">
+          Import, Export & Speicher
+        </button>
+      </nav>
+
+      <!-- TAB 1: RULES -->
+      <main id="panel-rules" class="tab-panel">
+        <section class="card section-box">
+          <h2 id="editor-heading" data-i18n="rulesEditorNewTitle">Neue Regel erstellen</h2>
+          <div id="draft-banner" class="alert alert-info hidden" data-i18n="rulesDraftNotice"></div>
+          <form id="rule-editor-form" class="editor-form" novalidate>
+            <div class="editor-grid">
+              <div class="field">
+                <label for="rule-trigger" data-i18n="rulesLabelTrigger">Kürzel (Trigger)</label>
+                <input
+                  type="text"
+                  id="rule-trigger"
+                  class="mono"
+                  autocomplete="off"
+                  spellcheck="false"
+                  data-i18n-placeholder="popupTriggerPlaceholder"
+                />
+              </div>
+              <div class="field">
+                <label for="rule-group" data-i18n="rulesLabelGroup">Gruppe / Tag</label>
+                <input
+                  type="text"
+                  id="rule-group"
+                  list="options-groups-list"
+                  autocomplete="off"
+                  data-i18n-placeholder="popupGroupPlaceholder"
+                />
+                <datalist id="options-groups-list"></datalist>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="rule-replacement" data-i18n="rulesLabelReplacement">Ersetzungstext</label>
+              <textarea
+                id="rule-replacement"
+                rows="3"
+                data-i18n-placeholder="popupReplacementPlaceholder"
+              ></textarea>
+              <div class="placeholder-bar">
+                <span data-i18n="rulesHintPlaceholders">Platzhalter einfügen:</span>
+                <button type="button" class="chip-btn mono" data-insert="{{cursor}}">{{cursor}}</button>
+                <button type="button" class="chip-btn mono" data-insert="{{date}}">{{date}}</button>
+                <button type="button" class="chip-btn mono" data-insert="{{time}}">{{time}}</button>
+                <button type="button" class="chip-btn mono" data-insert="{{datetime}}">{{datetime}}</button>
+                <button type="button" class="chip-btn mono" data-insert="{{date:DD.MM.YYYY}}">{{date:DD.MM.YYYY}}</button>
+                <button type="button" class="chip-btn mono" data-insert="{{date:YYYY-MM-DD}}">{{date:YYYY-MM-DD}}</button>
+              </div>
+            </div>
+
+            <div id="editor-feedback" class="alert hidden"></div>
+
+            <div class="editor-actions">
+              <button type="submit" id="rule-submit-btn" class="btn btn-primary" data-i18n="rulesBtnSave">
+                Hinzufügen
+              </button>
+              <button type="button" id="rule-cancel-btn" class="btn btn-secondary hidden" data-i18n="rulesBtnCancel">
+                Abbrechen
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card section-box">
+          <div class="rules-toolbar">
+            <input
+              type="search"
+              id="rules-search"
+              data-i18n-placeholder="rulesSearchPlaceholder"
+            />
+            <div id="group-filter-bar" class="group-pills"></div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="rules-table">
+              <thead>
+                <tr>
+                  <th class="col-toggle" data-i18n="rulesColActive">Aktiv</th>
+                  <th class="col-trigger" data-i18n="rulesColTrigger">Kürzel</th>
+                  <th class="col-replacement" data-i18n="rulesColReplacement">Ersetzung</th>
+                  <th class="col-group" data-i18n="rulesColGroup">Gruppe</th>
+                  <th class="col-actions" data-i18n="rulesColActions">Aktionen</th>
+                </tr>
+              </thead>
+              <tbody id="rules-tbody"></tbody>
+            </table>
+            <div id="rules-empty-msg" class="empty-state hidden"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 2: PLAYGROUND -->
+      <main id="panel-playground" class="tab-panel hidden">
+        <section class="card section-box">
+          <div class="playground-header">
+            <div>
+              <h2 data-i18n="playTitle">Live-Playground</h2>
+              <p class="muted-desc" data-i18n="playDescription"></p>
+            </div>
+            <button type="button" id="playground-reset-btn" class="btn btn-secondary btn-sm" data-i18n="playBtnReset">
+              Felder leeren
+            </button>
+          </div>
+
+          <div id="playground-scope" class="playground-grid">
+            <div class="field">
+              <label for="playground-textarea" data-i18n="playTextareaLabel"></label>
+              <textarea
+                id="playground-textarea"
+                rows="7"
+                data-i18n-placeholder="playTextareaPlaceholder"
+              ></textarea>
+            </div>
+            <div class="field">
+              <label data-i18n="playRichLabel"></label>
+              <div
+                id="playground-rich"
+                class="rich-editor"
+                contenteditable="true"
+                role="textbox"
+                aria-multiline="true"
+              ></div>
+            </div>
+          </div>
+
+          <div class="tips-box">
+            <strong data-i18n="playTipsTitle">Schnelltest-Ideen</strong>
+            <ul>
+              <li data-i18n="playTip1"></li>
+              <li data-i18n="playTip2"></li>
+              <li data-i18n="playTip3"></li>
+            </ul>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 3: SITES & BEHAVIOR -->
+      <main id="panel-sites" class="tab-panel hidden">
+        <section class="card section-box">
+          <h2 data-i18n="behaviorTitle">Tipp-Verhalten & Sicherheit</h2>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title" data-i18n="behaviorBackspaceTitle"></div>
+              <div class="muted-desc" data-i18n="behaviorBackspaceDesc"></div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-backspace-undo" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title" data-i18n="behaviorAutoCapTitle"></div>
+              <div class="muted-desc" data-i18n="behaviorAutoCapDesc"></div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="opt-auto-cap" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <div class="alert alert-info" data-i18n="behaviorProtectedNote"></div>
+        </section>
+
+        <section class="card section-box">
+          <h2 data-i18n="sitesTitle">Seiten-Filter (Blacklist / Whitelist)</h2>
+
+          <div class="field">
+            <label for="site-filter-mode" data-i18n="sitesModeLabel">Filter-Modus</label>
+            <select id="site-filter-mode">
+              <option value="blacklist" data-i18n="sitesModeBlacklist"></option>
+              <option value="whitelist" data-i18n="sitesModeWhitelist"></option>
+            </select>
+            <p id="site-mode-desc" class="muted-desc"></p>
+          </div>
+
+          <form id="add-pattern-form" class="inline-form" novalidate>
+            <input
+              type="text"
+              id="site-pattern-input"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="sitesPatternPlaceholder"
+            />
+            <button type="submit" class="btn btn-primary" data-i18n="sitesBtnAddPattern">
+              Muster hinzufügen
+            </button>
+          </form>
+
+          <div id="site-patterns-list" class="patterns-list"></div>
+
+          <div class="pattern-tester">
+            <label for="site-test-input" data-i18n="sitesTestTitle">URL-Muster testen</label>
+            <input
+              type="text"
+              id="site-test-input"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="sitesTestPlaceholder"
+            />
+            <div id="site-test-result" class="alert hidden"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 4: IMPORT / EXPORT & STORAGE -->
+      <main id="panel-data" class="tab-panel hidden">
+        <section class="card section-box">
+          <div class="storage-header">
+            <h2 data-i18n="storageTitle">Speicher & Synchronisation</h2>
+            <span id="storage-backend-badge" class="badge badge-active"></span>
+          </div>
+          <p id="storage-backend-desc" class="muted-desc"></p>
+          <div class="quota-bar-track">
+            <div id="quota-bar-fill" class="quota-bar-fill"></div>
+          </div>
+          <div id="storage-usage-text" class="quota-label mono"></div>
+        </section>
+
+        <section class="card section-box">
+          <h2 data-i18n="exportTitle">Regeln exportieren</h2>
+          <p class="muted-desc" data-i18n="exportDesc"></p>
+          <div class="export-buttons">
+            <button type="button" class="btn btn-secondary" data-export="json" data-i18n="exportBtnJson"></button>
+            <button type="button" class="btn btn-secondary" data-export="csv" data-i18n="exportBtnCsv"></button>
+            <button type="button" class="btn btn-secondary" data-export="plist" data-i18n="exportBtnPlist"></button>
+            <button type="button" class="btn btn-secondary" data-export="ahk" data-i18n="exportBtnAhk"></button>
+          </div>
+        </section>
+
+        <section class="card section-box">
+          <h2 data-i18n="importTitle">Regeln importieren</h2>
+          <p class="muted-desc" data-i18n="importDesc"></p>
+
+          <div class="import-modes">
+            <label class="radio-option">
+              <input type="radio" name="import-mode" value="merge" checked />
+              <span data-i18n="importModeMerge"></span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="import-mode" value="replace" />
+              <span data-i18n="importModeReplace"></span>
+            </label>
+          </div>
+
+          <div class="import-actions">
+            <input
+              type="file"
+              id="import-file-input"
+              accept=".json,.csv,.plist,.xml,.ahk,.txt"
+              class="hidden"
+            />
+            <button type="button" id="import-trigger-btn" class="btn btn-primary" data-i18n="importBtnSelectFile"></button>
+            <button type="button" id="clear-all-rules-btn" class="btn btn-danger" data-i18n="importBtnClearAll"></button>
+          </div>
+
+          <div id="import-feedback" class="alert hidden"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

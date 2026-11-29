@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Replacio</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <div class="popup-shell">
+      <header class="popup-header">
+        <div class="brand">
+          <img src="/icons/icon-32.png" alt="Replacio" width="24" height="24" />
+          <span class="brand-name">Replacio</span>
+          <span id="status-badge" class="badge badge-active">Aktiv</span>
+        </div>
+        <label class="switch" data-i18n-title="popupGlobalHint">
+          <input type="checkbox" id="global-toggle" checked />
+          <span class="switch-slider"></span>
+        </label>
+      </header>
+
+      <section id="domain-card" class="card popup-section domain-section">
+        <div id="domain-label" class="domain-label"></div>
+        <button type="button" id="domain-toggle-btn" class="btn btn-secondary btn-sm"></button>
+      </section>
+
+      <section class="card popup-section">
+        <div class="section-title" data-i18n="popupQuickAddTitle">Schnell neue Regel anlegen</div>
+        <form id="quick-add-form" class="quick-form" novalidate>
+          <div class="quick-row">
+            <input
+              type="text"
+              id="quick-trigger"
+              class="mono"
+              autocomplete="off"
+              spellcheck="false"
+              data-i18n-placeholder="popupTriggerPlaceholder"
+            />
+            <input
+              type="text"
+              id="quick-group"
+              list="popup-groups-list"
+              autocomplete="off"
+              data-i18n-placeholder="popupGroupPlaceholder"
+            />
+            <datalist id="popup-groups-list"></datalist>
+          </div>
+          <textarea
+            id="quick-replacement"
+            rows="2"
+            data-i18n-placeholder="popupReplacementPlaceholder"
+          ></textarea>
+          <div id="quick-feedback" class="alert hidden"></div>
+          <button type="submit" class="btn btn-primary" data-i18n="popupBtnAddRule">
+            Regel speichern
+          </button>
+        </form>
+      </section>
+
+      <footer class="popup-footer">
+        <div class="footer-meta">
+          <span id="active-rules-count"></span>
+          <span class="meta-dot">·</span>
+          <span id="shortcut-hint"></span>
+        </div>
+        <button type="button" id="open-options-btn" class="btn btn-secondary btn-sm" data-i18n="popupOpenOptions">
+          Einstellungen & Regeln öffnen
+        </button>
+      </footer>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
