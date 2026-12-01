@@ -2,6 +2,8 @@
 
 **Replacio** is a fast, 100% local Chrome extension (Manifest V3) for **text replacement and snippet expansion** – inspired by the classic *Spell Bee* extension, **macOS Text Replacement**, and **AutoHotkey hotstrings**.
 
+> **Available on the Chrome Web Store:** [Install Replacio directly in Google Chrome](https://chromewebstore.google.com/detail/replacio-%E2%80%93-textersetzung/nlhnnkoiijdoeelgljpbnmflopkhljib) (also compatible with Chromium, Brave, and Edge).
+
 ---
 
 ## Screenshots
@@ -53,14 +55,18 @@
 
 ## Installation
 
-### Option A: Download Ready-to-Use Build (No Node.js Required)
+### Option A (Recommended): Install from the Chrome Web Store
+
+Install the latest signed release directly with automatic updates via the **[Chrome Web Store listing](https://chromewebstore.google.com/detail/replacio-%E2%80%93-textersetzung/nlhnnkoiijdoeelgljpbnmflopkhljib)**.
+
+### Option B: Download Ready-to-Use Build (No Node.js Required)
 
 1. Download `replacio-dist.zip` from the [latest GitHub Release](https://github.com/MarkusLitz/Replacio/releases/latest) and extract it.
 2. Open `chrome://extensions` in Google Chrome / Chromium / Brave.
 3. Enable **Developer mode** in the top-right corner.
 4. Click **Load unpacked** and select the extracted folder.
 
-### Option B: Build from Source
+### Option C: Build from Source
 
 ```bash
 npm install
